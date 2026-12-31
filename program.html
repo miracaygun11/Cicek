@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Çiçeğime — Sadece Senin İçin 🌹</title>
+
+    <!-- Romantic Serif & Clean Sans-Serif Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Three.js ES Module Import Map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* Deep romantic velvet midnight-plum radial gradient */
+            background: radial-gradient(circle at 50% 42%, #3d0f28 0%, #1d0716 52%, #0a0208 100%);
+            color: #fff5f8;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .glass-panel {
+            background: rgba(28, 7, 21, 0.54);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 205, 224, 0.18);
+            box-shadow: 0 14px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 205, 224, 0.18);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-btn:hover {
+            background: rgba(255, 160, 195, 0.2);
+            border-color: rgba(255, 210, 228, 0.42);
+            transform: translateY(-1px);
+        }
+
+        .glass-btn:active {
+            transform: scale(0.95);
+        }
+
+        .glass-btn.active {
+            background: linear-gradient(135deg, rgba(225, 65, 120, 0.48), rgba(244, 196, 104, 0.3));
+            border-color: rgba(255, 215, 175, 0.58);
+            box-shadow: 0 0 18px rgba(235, 80, 135, 0.36);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 26px rgba(255, 160, 195, 0.55), 0 2px 10px rgba(0, 0, 0, 0.65);
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(0.96); opacity: 0.7; }
+            50% { transform: scale(1.015); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card-pop {
+            animation: cardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Romantic Wax Seal Opening Animation */
+        @keyframes sealPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(205, 36, 82, 0.55), 0 12px 32px rgba(0, 0, 0, 0.55);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 14px rgba(205, 36, 82, 0), 0 16px 38px rgba(0, 0, 0, 0.65);
+            }
+        }
+
+        .wax-seal-btn {
+            background: radial-gradient(circle at 32% 28%, #e03260 0%, #a8153b 58%, #6d0923 100%);
+            border: 2px solid rgba(255, 205, 195, 0.35);
+            animation: sealPulse 2.6s ease-in-out infinite;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .wax-seal-btn:hover {
+            filter: brightness(1.12);
+        }
+
+        .wax-seal-btn:active {
+            transform: scale(0.94);
+        }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .shake-error {
+            animation: shakeX 0.38s ease;
+        }
+
+        #gift-intro {
+            background: radial-gradient(circle at 50% 42%, rgba(56, 12, 36, 0.84) 0%, rgba(16, 4, 12, 0.94) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s ease;
+        }
+
+        #gift-intro.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Animated Music Equalizer Bars */
+        @keyframes eqBounce {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+
+        .eq-bar {
+            transform-origin: bottom;
+            animation: eqBounce 0.9s ease-in-out infinite;
+        }
+
+        .eq-bar:nth-child(2) {
+            animation-delay: 0.2s;
+            animation-duration: 0.75s;
+        }
+
+        .eq-bar:nth-child(3) {
+            animation-delay: 0.4s;
+            animation-duration: 1.05s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Private Romantic Welcome / Wax-Sealed Gift Screen -->
+    <div id="gift-intro" class="fixed inset-0 z-40 flex items-center justify-center p-5">
+        <div class="relative w-full max-w-md rounded-[2rem] p-7 sm:p-10 text-center glass-panel border border-rose-200/20">
+            <!-- Delicate inner gold frame -->
+            <div class="absolute inset-3 rounded-[1.5rem] border border-amber-200/15 pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col items-center">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-500/15 border border-amber-200/25 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-amber-200/95 font-medium">
+                    ✦ Sadece Senin İçin ✦
+                </span>
+
+                <h2 class="mt-5 font-serif italic text-3xl sm:text-4xl font-semibold text-transparent bg-clip-text bg-gradient-to-b from-rose-50 via-rose-100 to-amber-200 text-glow">
+                    Çiçeğime...
+                </h2>
+
+                <p class="mt-3 text-xs sm:text-sm text-rose-100/80 leading-relaxed max-w-xs">
+                    Sana yeni yılın ilk çiçeğini sakladım. Dünyanın 75 dilinde, her yaprağında sana ait tek bir cümle var.
+                </p>
+
+                <!-- Optional Private Passcode Box (automatically shown only if secretCode is set in GIFT_CONFIG) -->
+                <div id="passcode-box" class="hidden w-full max-w-[240px] mt-5">
+                    <input id="passcode-input" type="password" autocomplete="off"
+                           placeholder="Özel şifremiz..."
+                           class="w-full px-4 py-2.5 rounded-2xl bg-black/35 border border-rose-200/25 text-center text-sm text-rose-50 placeholder-rose-200/45 focus:outline-none focus:border-amber-300/60 transition" />
+                    <p id="passcode-hint" class="mt-1.5 text-[11px] text-amber-200/75"></p>
+                    <p id="passcode-error" class="hidden mt-1 text-[11px] text-rose-300 font-medium">
+                        Şifre eşleşmedi, tekrar dene ♥
+                    </p>
+                </div>
+
+                <!-- Interactive Crimson Wax Seal Button -->
+                <button id="btn-open-gift" type="button"
+                        class="wax-seal-btn mt-7 w-24 h-24 rounded-full flex flex-col items-center justify-center text-rose-50 cursor-pointer focus:outline-none"
+                        aria-label="Mührü Aç ve Çiçeğini Gör">
+                    <span class="text-3xl leading-none drop-shadow">♥</span>
+                    <span class="mt-1 text-[9px] uppercase tracking-[0.2em] text-amber-100/95 font-semibold">Aç</span>
+                </button>
+
+                <p class="mt-4 text-[11px] text-rose-200/65 tracking-wide">
+                    Mühre dokun ve çiçeğinin açılışını izle ✨
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Minimalist Romantic Header -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-10 pointer-events-none flex flex-col items-center pt-16 sm:pt-6 px-4 sm:px-36 text-center opacity-0 transition-opacity duration-1000">
+        <h1 class="font-serif text-xl sm:text-3xl md:text-4xl font-semibold tracking-wide text-transparent bg-clip-text bg-gradient-to-b from-rose-50 via-rose-100 to-amber-200/90 text-glow">
+            75 Dilde Seni Seviyorum
+        </h1>
+        <p class="mt-1.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/[0.06] border border-rose-200/15 backdrop-blur-md text-[11px] sm:text-xs text-rose-100/85">
+            Çiçeğime yılın ilk çiçeği • Yapraklara ve not kartına dokun ✨
+        </p>
+    </header>
+
+    <!-- Romantic Music Control Pill (Sound On/Off + Melody Switcher) -->
+    <div id="music-controls" class="fixed top-3 right-3 sm:top-5 sm:right-5 z-30 flex items-center gap-1.5 opacity-0 pointer-events-none transition-opacity duration-1000">
+        <!-- Switch Romantic Melody -->
+        <button id="btn-next-song" type="button" aria-label="Melodiyi Değiştir"
+                class="glass-panel glass-btn h-10 sm:h-11 px-3 rounded-full flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-amber-100/95 cursor-pointer">
+            <span class="text-sm leading-none text-amber-300">♪</span>
+            <span id="song-title-label" class="max-w-[118px] sm:max-w-[150px] truncate">Die With A Smile</span>
+    <!-- Romantic Music Control Pill (Shown only when you add your own MP3 in GIFT_CONFIG) -->
+    <div id="music-controls" class="fixed top-3 right-3 sm:top-5 sm:right-5 z-30 flex items-center gap-1.5 opacity-0 pointer-events-none transition-opacity duration-1000">
+        <!-- Mute / Unmute Toggle Button -->
+        <button id="btn-music" type="button" aria-label="Sesi Aç veya Kapat"
+                class="glass-panel glass-btn h-10 sm:h-11 px-3 rounded-full flex items-center gap-2 text-[11px] sm:text-xs font-medium text-amber-100 cursor-pointer">
+            <!-- Animated equalizer shown while music is playing -->
+            <span id="icon-music-on" class="hidden items-end gap-[2.5px] h-3.5 w-3.5">
+                <span class="eq-bar w-[3px] h-full rounded-full bg-amber-300"></span>
+                <span class="eq-bar w-[3px] h-full rounded-full bg-rose-300"></span>
+                <span class="eq-bar w-[3px] h-full rounded-full bg-amber-200"></span>
+            </span>
+            <!-- Muted icon shown when sound is off -->
+            <svg id="icon-music-off" class="w-4 h-4 text-rose-200/75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+            <span id="music-status-label">Sessiz</span>
+        </button>
+    </div>
+
+    <!-- Romantic Closeup Note Card Overlay (Mobile-Friendly) -->
+    <div id="note-modal" class="fixed inset-0 z-30 hidden items-center justify-center p-5 bg-black/55 backdrop-blur-sm transition-opacity duration-300">
+        <div class="relative w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-amber-300/60"
+             style="background: linear-gradient(145deg, #fffdf8 0%, #f9f1e1 100%); color: #4a1228;">
+            <div class="absolute inset-3 rounded-2xl border border-amber-500/40 pointer-events-none"></div>
+            <button id="btn-close-note" aria-label="Kapat"
+                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-rose-900/10 hover:bg-rose-900/20 text-rose-950 flex items-center justify-center text-sm font-semibold transition">
+                ✕
+            </button>
+            <div class="text-rose-600 text-2xl mb-2">♥</div>
+            <p class="text-[11px] uppercase tracking-[0.22em] text-amber-700/85 font-semibold mb-2">
+                Sadece Senin İçin
+            </p>
+            <h2 id="modal-card-title" class="font-serif italic text-3xl sm:text-4xl font-semibold text-rose-950 leading-snug">
+                Çiçeğime yılın ilk çiçeği
+            </h2>
+            <div class="mt-4 mx-auto w-16 h-[1px] bg-gradient-to-r from-transparent via-amber-500/70 to-transparent"></div>
+            <p id="modal-card-subtitle" class="mt-3 text-xs sm:text-sm text-rose-900/80 leading-relaxed font-medium">
+                75 dilde, her yaprakta aynı sevgiyle... Yeni yılın ilk anından sonsuza kadar, iyi ki varsın.
+            </p>
+        </div>
+    </div>
+
+    <!-- Bottom Frosted-Glass Language Card & Controls -->
+    <div id="bottom-hud" class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-10 px-3 sm:px-5 flex flex-col items-center gap-2.5 pointer-events-none opacity-0 transition-opacity duration-1000">
+        
+        <!-- Selected Petal Language Spotlight Card -->
+        <div id="spotlight-card" class="glass-panel pointer-events-auto w-full max-w-lg rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                    <span id="lang-name" class="text-[11px] sm:text-xs uppercase tracking-[0.16em] text-amber-200/95 font-semibold truncate">
+                        Türkçe
+                    </span>
+                    <span class="text-rose-200/40 text-xs">•</span>
+                    <span id="petal-number" class="text-[11px] sm:text-xs text-rose-200/75 font-medium shrink-0">
+                        Yaprak 1 / 75
+                    </span>
+                </div>
+                <div id="lang-phrase" class="font-serif text-xl sm:text-2xl text-rose-50 font-semibold truncate leading-snug mt-0.5">
+                    Seni Seviyorum
+                </div>
+                <div id="lang-pron" class="text-[11px] sm:text-xs text-rose-200/80 italic truncate hidden mt-0.5"></div>
+            </div>
+            <div class="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500/30 to-amber-300/20 border border-rose-200/20 flex items-center justify-center text-lg shadow-inner">
+                🌹
+            </div>
+        </div>
+
+        <!-- Compact Glassmorphism Control Bar -->
+        <div class="glass-panel pointer-events-auto w-full max-w-lg rounded-2xl p-1.5 sm:p-2 grid grid-cols-5 gap-1 sm:gap-1.5">
+            <!-- Bloom Open / Close -->
+            <button id="btn-bloom" class="glass-btn active py-2 sm:py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-medium text-rose-50">
+                <svg class="w-4 h-4 text-rose-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M8.757 15.243l-2.121 2.121m12.728 0l-2.121-2.121M8.757 8.757L6.636 6.636" />
+                </svg>
+                <span class="truncate">Aç / Kapa</span>
+            </button>
+
+            <!-- Random Petal -->
+            <button id="btn-random" class="glass-btn py-2 sm:py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-medium text-rose-50">
+                <svg class="w-4 h-4 text-amber-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="truncate">Rastgele</span>
+            </button>
+
+            <!-- Focus Swaying Note Card -->
+            <button id="btn-note" class="glass-btn py-2 sm:py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-medium text-rose-50">
+                <svg class="w-4 h-4 text-amber-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span class="truncate">Notu Göster</span>
+            </button>
+
+            <!-- Auto-Rotate Toggle -->
+            <button id="btn-autorotate" class="glass-btn active py-2 sm:py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-medium text-rose-50">
+                <svg class="w-4 h-4 text-amber-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10M12 2v4m0-4l3 3M12 2L9 5" />
+                </svg>
+                <span class="truncate">Otomatik Dön</span>
+            </button>
+
+            <!-- Reset Camera -->
+            <button id="btn-reset" class="glass-btn py-2 sm:py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-medium text-rose-50">
+                <svg class="w-4 h-4 text-rose-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />
+                </svg>
+                <span class="truncate">Sıfırla</span>
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // =========================================================================
+        // 0. PERSONAL GIFT SETTINGS (İstersen buradan kolayca özelleştirebilirsin)
+        // =========================================================================
+        const GIFT_CONFIG = {
+            // Şifre koymak istersen tırnak içine yaz (ör: "0101" veya sevgilinin adı). Boş bırakırsan direkt mühürle açılır.
+            secretCode: "",
+            secretHint: "İpucu: Bizim özel tarihimiz",
+            modalTitle: "Çiçeğime yılın ilk çiçeği",
+            modalMessage: "75 dilde, her yaprakta aynı sevgiyle... Yeni yılın ilk anından sonsuza kadar, iyi ki varsın.",
+            // Kendi MP3 dosyanın adını buraya yaz (ör: "die_with_a_smile.mp3") ve program.html ile aynı klasöre koy.
+            // Boş bırakırsan site tamamen sessiz açılır.
+            customAudioFile: "die_with_a_smile.mp3"
+        };
+
+        // =========================================================================
+        // 1. 75 WORLD LANGUAGES DATABASE (1 UNIQUE LANGUAGE PER PETAL)
+        // =========================================================================
+        const LANGUAGES = [
+            { lang: "Türkçe", text: "Seni Seviyorum", pron: "" },
+            { lang: "İngilizce", text: "I Love You", pron: "Ay lav yu" },
+            { lang: "Fransızca", text: "Je t'aime", pron: "Jö tem" },
+            { lang: "İspanyolca", text: "Te amo", pron: "Te amo" },
+            { lang: "İtalyanca", text: "Ti amo", pron: "Ti amo" },
+            { lang: "Almanca", text: "Ich liebe dich", pron: "İh libe dih" },
+            { lang: "Japonca", text: "愛してる", pron: "Aishiteru" },
+            { lang: "Korece", text: "사랑해", pron: "Saranghae" },
+            { lang: "Çince", text: "我爱你", pron: "Wo ai ni" },
+            { lang: "Arapça", text: "أحبك", pron: "Uhibbuki" },
+            { lang: "Rusça", text: "Я тебя люблю", pron: "Ya tebya lyublyu" },
+            { lang: "Yunanca", text: "Σ' αγαπώ", pron: "S'agapo" },
+            { lang: "Portekizce", text: "Eu te amo", pron: "Eu te amo" },
+            { lang: "Azerbaycanca", text: "Mən səni sevirəm", pron: "" },
+            { lang: "Farsça", text: "دوستت دارم", pron: "Dooset daram" },
+            { lang: "Hintçe", text: "मैं तुमसे प्यार करता हूँ", pron: "Main tumse pyaar karta hoon" },
+            { lang: "Tayca", text: "ฉันรักคุณ", pron: "Chan rak khun" },
+            { lang: "Vietnamca", text: "Anh yêu em", pron: "Any yu em" },
+            { lang: "Endonezce", text: "Aku cinta kamu", pron: "Aku çinta kamu" },
+            { lang: "İsveççe", text: "Jag älskar dig", pron: "Ya elskar dey" },
+            { lang: "Norveççe", text: "Jeg elsker deg", pron: "Yay elsker day" },
+            { lang: "Danca", text: "Jeg elsker dig", pron: "Yay elsker day" },
+            { lang: "Fince", text: "Rakastan sinua", pron: "Rakastan sinua" },
+            { lang: "Felemenkçe", text: "Ik hou van jou", pron: "İk hav fan yav" },
+            { lang: "Lehçe", text: "Kocham cię", pron: "Koham çe" },
+            { lang: "Çekçe", text: "Miluji tě", pron: "Miluyi tye" },
+            { lang: "Macarca", text: "Szeretlek", pron: "Seretlek" },
+            { lang: "Romence", text: "Te iubesc", pron: "Te yubesk" },
+            { lang: "Bulgarca", text: "Обичам те", pron: "Obicham te" },
+            { lang: "Ukraynaca", text: "Я тебе кохаю", pron: "Ya tebe kokhayu" },
+            { lang: "Sırpça", text: "Волим те", pron: "Volim te" },
+            { lang: "Hırvatça", text: "Volim te", pron: "Volim te" },
+            { lang: "Boşnakça", text: "Volim te", pron: "Volim te" },
+            { lang: "Arnavutça", text: "Të dua", pron: "Tı dua" },
+            { lang: "Gürcüce", text: "მიყვარხარ", pron: "Mikvarkhar" },
+            { lang: "Ermenice", text: "Ես քեզ սիրում եմ", pron: "Yes kez sirum em" },
+            { lang: "İbranice", text: "אני אוהב אותך", pron: "Ani ohev otach" },
+            { lang: "Kazakça", text: "Мен сені жақсы көремін", pron: "Men seni jaksı köremin" },
+            { lang: "Özbekçe", text: "Men seni sevaman", pron: "" },
+            { lang: "Kırgızca", text: "Мен сени сүйөм", pron: "Men seni süyöm" },
+            { lang: "Türkmence", text: "Men seni söýýärin", pron: "" },
+            { lang: "Kürtçe", text: "Ez ji te hez dikim", pron: "Ez jı te hez dıkım" },
+            { lang: "İrlandaca", text: "Tá grá agam duit", pron: "Ta gra agam dıt" },
+            { lang: "İskoçça", text: "Tha gaol agam ort", pron: "Ha gıl agam ort" },
+            { lang: "Galce", text: "Rwy'n dy garu di", pron: "Ruyn dı garu di" },
+            { lang: "İzlandaca", text: "Ég elska þig", pron: "Yeg elska tig" },
+            { lang: "Latince", text: "Te amo", pron: "Te amo" },
+            { lang: "Katalanca", text: "T'estimo", pron: "Testimo" },
+            { lang: "Baskça", text: "Maite zaitut", pron: "Mayte saytut" },
+            { lang: "Maltaca", text: "Inħobbok", pron: "İnhobbok" },
+            { lang: "Litvanca", text: "Aš tave myliu", pron: "Aş tave milyu" },
+            { lang: "Letonca", text: "Es tevi mīlu", pron: "Es tevi milu" },
+            { lang: "Estonca", text: "Ma armastan sind", pron: "Ma armastan sind" },
+            { lang: "Slovakça", text: "Ľúbim ťa", pron: "Lyubim tya" },
+            { lang: "Slovence", text: "Ljubim te", pron: "Lyubim te" },
+            { lang: "Makedonca", text: "Те сакам", pron: "Te sakam" },
+            { lang: "Svahili", text: "Nakupenda", pron: "Nakupenda" },
+            { lang: "Zuluca", text: "Ngiyakuthanda", pron: "Ngiyakutanda" },
+            { lang: "Afrikaanca", text: "Ek het jou lief", pron: "Ek het yo lif" },
+            { lang: "Amharca", text: "እወድሻለሁ", pron: "Ewedshalehu" },
+            { lang: "Filipince", text: "Mahal kita", pron: "Mahal kita" },
+            { lang: "Malayca", text: "Saya cinta padamu", pron: "Saya çinta padamu" },
+            { lang: "Bengalce", text: "আমি তোমাকে ভালোবাসি", pron: "Ami tomake bhalobashi" },
+            { lang: "Tamilce", text: "நான் உன்னை காதலிக்கிறேன்", pron: "Naan unnai kadhalikkiren" },
+            { lang: "Urduca", text: "میں تم سے پیار کرتا ہوں", pron: "Main tumse pyaar karta hoon" },
+            { lang: "Nepalce", text: "म तिमीलाई माया गर्छु", pron: "Ma timilai maya garchu" },
+            { lang: "Moğolca", text: "Би чамд хайртай", pron: "Bi chamd khairtai" },
+            { lang: "Hawaiice", text: "Aloha wau iā ʻoe", pron: "Aloha vau ya oe" },
+            { lang: "Maorice", text: "Aroha ahau ki a koe", pron: "Aroha ahau ki a koe" },
+            { lang: "Samoaca", text: "Ou te alofa ia te oe", pron: "Ou te alofa ya te oe" },
+            { lang: "Keçuva", text: "Kuyayki", pron: "Kuyayki" },
+            { lang: "Esperanto", text: "Mi amas vin", pron: "Mi amas vin" },
+            { lang: "Somalice", text: "Waan ku jeclahay", pron: "Van ku ceklahay" },
+            { lang: "Hausaca", text: "Ina son ki", pron: "İna son ki" },
+            { lang: "Yorubaca", text: "Mo nifẹ rẹ", pron: "Mo nife re" }
+        ];
+
+        // =========================================================================
+        // 2. THREE.JS SCENE, CAMERA, RENDERER & ORBIT CONTROLS
+        // =========================================================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x160510, 0.024);
+
+        const HERO_CAM_POS = new THREE.Vector3(0.4, 2.35, 7.6);
+        const HERO_TARGET = new THREE.Vector3(0, -0.15, 0);
+
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.copy(HERO_CAM_POS);
+
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        container.appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.055;
+        controls.enablePan = false;
+        controls.minDistance = 2.4;
+        controls.maxDistance = 13.5;
+        controls.maxPolarAngle = Math.PI * 0.85;
+        controls.minPolarAngle = 0.12;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.65;
+        controls.target.copy(HERO_TARGET);
+
+        // =========================================================================
+        // 3. WARM DRAMATIC 3-POINT + INNER CORE + NOTE CARD LIGHTING
+        // =========================================================================
+        const ambientLight = new THREE.AmbientLight(0xffd8e6, 0.9);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff1e0, 1.6);
+        keyLight.position.set(5, 9, 6);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0xff6b9d, 1.2);
+        rimLight.position.set(-6, 5, -6);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0xffb8d0, 0.65);
+        fillLight.position.set(0, -4, 5);
+        scene.add(fillLight);
+
+        // Inner glowing golden heart light
+        const coreLight = new THREE.PointLight(0xffcf6e, 2.2, 10);
+        coreLight.position.set(0, 1.35, 0);
+        scene.add(coreLight);
+
+        // Soft warm illumination on the hanging note card so text stays crisp
+        const cardLight = new THREE.PointLight(0xfff0d4, 1.5, 7);
+        cardLight.position.set(1.2, -1.2, 2.4);
+        scene.add(cardLight);
+
+        // =========================================================================
+        // 4. DEDICATED HIGH-RES CANVAS TEXTURE FOR EACH OF THE 75 PETALS
+        // =========================================================================
+        function lerpColorHex(hexA, hexB, t) {
+            const cA = new THREE.Color(hexA);
+            const cB = new THREE.Color(hexB);
+            cA.lerp(cB, t);
+            return `#${cA.getHexString()}`;
+        }
+
+        /**
+         * Generates a dedicated 512x512 silky velvet petal texture with:
+         * - Smooth inner-to-outer color progression (deep ruby -> rose pink -> pearl blush)
+         * - Translucent botanical veins & golden shimmer rim
+         * - Crisp, legible upright "I love you" text + Turkish language name
+         */
+        function createSinglePetalTexture(langItem, index, total) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 512, 512);
+
+            const t = index / Math.max(1, total - 1);
+
+            // Color progression from inner ruby/crimson -> middle rose/coral -> outer pearl-blush
+            let baseColor, midColor, tipColor;
+            if (t < 0.45) {
+                const k = t / 0.45;
+                baseColor = lerpColorHex('#4a0418', '#7a0d30', k);
+                midColor  = lerpColorHex('#9e0f38', '#d92b62', k);
+                tipColor  = lerpColorHex('#e03e73', '#ff7aa8', k);
+            } else {
+                const k = (t - 0.45) / 0.55;
+                baseColor = lerpColorHex('#7a0d30', '#a62c59', k);
+                midColor  = lerpColorHex('#d92b62', '#f282a8', k);
+                tipColor  = lerpColorHex('#ff7aa8', '#ffe3ec', k);
+            }
+
+            // Draw lush heart/rose petal silhouette
+            function tracePetalPath() {
+                ctx.beginPath();
+                ctx.moveTo(256, 500);
+                ctx.bezierCurveTo(135, 465, 34, 300, 48, 145);
+                ctx.bezierCurveTo(60, 45, 165, 14, 256, 46);
+                ctx.bezierCurveTo(347, 14, 452, 45, 464, 145);
+                ctx.bezierCurveTo(478, 300, 377, 465, 256, 500);
+                ctx.closePath();
+            }
+
+            ctx.save();
+            tracePetalPath();
+
+            // Silky velvet gradient fill
+            const grad = ctx.createLinearGradient(256, 500, 256, 20);
+            grad.addColorStop(0, baseColor);
+            grad.addColorStop(0.52, midColor);
+            grad.addColorStop(1, tipColor);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.clip();
+
+            // Soft dark velvet shading at petal base
+            const baseShade = ctx.createRadialGradient(256, 495, 15, 256, 460, 175);
+            baseShade.addColorStop(0, 'rgba(35, 2, 14, 0.55)');
+            baseShade.addColorStop(1, 'rgba(35, 2, 14, 0)');
+            ctx.fillStyle = baseShade;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Delicate translucent botanical veins radiating from base
+            ctx.strokeStyle = 'rgba(255, 230, 240, 0.14)';
+            ctx.lineWidth = 2;
+            for (let v = -4; v <= 4; v++) {
+                ctx.beginPath();
+                ctx.moveTo(256, 495);
+                const cpX = 256 + v * 36;
+                const endX = 256 + v * 52;
+                const endY = 65 + Math.abs(v) * 18;
+                ctx.quadraticCurveTo(cpX, 280, endX, endY);
+                ctx.stroke();
+            }
+
+            // Subtle luminous sheen across upper-middle surface
+            const sheen = ctx.createRadialGradient(256, 175, 20, 256, 195, 210);
+            sheen.addColorStop(0, 'rgba(255, 245, 250, 0.22)');
+            sheen.addColorStop(1, 'rgba(255, 245, 250, 0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Draw the unique "I love you" phrase clearly on the upper-middle surface
+            const phrase = langItem.text;
+            let fontSize = 44;
+            if (phrase.length > 12) fontSize = 36;
+            if (phrase.length > 17) fontSize = 30;
+            if (phrase.length > 22) fontSize = 25;
+
+            const isOuterLight = t > 0.72;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `600 ${fontSize}px "Playfair Display", Georgia, serif`;
+
+            // Auto-scale font size down if a wide script exceeds safe petal width
+            const maxTextWidth = 310;
+            const measured = ctx.measureText(phrase).width;
+            if (measured > maxTextWidth) {
+                fontSize = Math.max(18, Math.floor(fontSize * (maxTextWidth / measured)));
+                ctx.font = `600 ${fontSize}px "Playfair Display", Georgia, serif`;
+            }
+
+            // High-contrast romantic lettering with soft shadow
+            ctx.shadowColor = isOuterLight ? 'rgba(255, 245, 248, 0.85)' : 'rgba(48, 3, 18, 0.85)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 2;
+            ctx.fillStyle = isOuterLight ? '#5c0c2a' : '#fff9f5';
+            ctx.fillText(phrase, 256, 215);
+
+            // Delicate divider dot & Turkish language name beneath the phrase
+            ctx.shadowBlur = 6;
+            ctx.font = '600 19px "Inter", system-ui, sans-serif';
+            ctx.fillStyle = isOuterLight ? 'rgba(110, 22, 54, 0.85)' : 'rgba(255, 230, 185, 0.92)';
+            ctx.fillText(langItem.lang.toUpperCase(), 256, 272);
+
+            ctx.restore();
+
+            // Subtle golden shimmer edge along the petal rim
+            ctx.save();
+            tracePetalPath();
+            ctx.strokeStyle = 'rgba(255, 222, 168, 0.34)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.restore();
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        // =========================================================================
+        // 5. SCULPTED DOUBLE-FACED 3D ROSE PETAL GEOMETRY (READABLE BOTH SIDES)
+        // =========================================================================
+        /**
+         * Builds a gracefully cupped & outward-curled 3D rose petal with separate
+         * front (+Z) and back (-Z) surfaces so text is never mirrored from any angle.
+         */
+        function createPetalGeometry(width, height, segX = 12, segY = 14) {
+            const positions = [];
+            const uvs = [];
+            const indices = [];
+
+            const cols = segX + 1;
+            const rows = segY + 1;
+
+            function pushSurface(zOffset, flipU, reverseWinding) {
+                const baseIdx = positions.length / 3;
+                for (let iy = 0; iy < rows; iy++) {
+                    const v = iy / segY;
+                    for (let ix = 0; ix < cols; ix++) {
+                        const u = ix / segX;
+                        const x = (u - 0.5) * width;
+                        const y = v * height;
+                        // Gentle concave cup hugging the center + soft outward rose-tip curl
+                        const cup = -Math.sin(u * Math.PI) * (0.14 * width) * Math.sin(v * Math.PI);
+                        const curl = Math.pow(v, 2.3) * (0.28 * height);
+                        const z = cup + curl + zOffset;
+
+                        positions.push(x, y, z);
+                        uvs.push(flipU ? 1 - u : u, v);
+                    }
+                }
+
+                for (let iy = 0; iy < segY; iy++) {
+                    for (let ix = 0; ix < segX; ix++) {
+                        const a = baseIdx + iy * cols + ix;
+                        const b = a + 1;
+                        const c = a + cols;
+                        const d = c + 1;
+                        if (!reverseWinding) {
+                            indices.push(a, b, d, a, d, c);
+                        } else {
+                            indices.push(a, d, b, a, c, d);
+                        }
+                    }
+                }
+            }
+
+            // Outer face (+Z) and inner face (-Z) both carry upright, un-mirrored UVs
+            pushSurface(0.003, false, false);
+            pushSurface(-0.003, true, true);
+
+            const geom = new THREE.BufferGeometry();
+            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            geom.setIndex(indices);
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        // =========================================================================
+        // 6. MAIN 75-PETAL FLOWER ASSEMBLY (PHYLLOTAXIS SPIRAL + GOLDEN CORE)
+        // =========================================================================
+        const flowerRoot = new THREE.Group();
+        flowerRoot.position.set(0, 0.65, 0);
+        scene.add(flowerRoot);
+
+        // Glowing golden heart/pistil dome at the center of the rose
+        const coreMat = new THREE.MeshStandardMaterial({
+            color: 0xffd670,
+            emissive: 0xff9e2c,
+            emissiveIntensity: 0.7,
+            roughness: 0.3,
+            metalness: 0.4
+        });
+        const coreDome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), coreMat);
+        coreDome.scale.set(1, 0.72, 1);
+        coreDome.position.set(0, 0.14, 0);
+        flowerRoot.add(coreDome);
+
+        // Delicate ring of golden stamens around the glowing core
+        const stamenStemMat = new THREE.MeshStandardMaterial({
+            color: 0xffe4a0,
+            emissive: 0xffb347,
+            emissiveIntensity: 0.45,
+            roughness: 0.35
+        });
+        const stamenTipGeo = new THREE.SphereGeometry(0.024, 8, 8);
+        const stamenStemGeo = new THREE.CylinderGeometry(0.006, 0.009, 0.28, 6);
+        for (let s = 0; s < 22; s++) {
+            const ang = (s / 22) * Math.PI * 2;
+            const r = 0.14 + (s % 2) * 0.06;
+            const stamen = new THREE.Group();
+            stamen.position.set(Math.cos(ang) * r, 0.18, Math.sin(ang) * r);
+            stamen.rotation.set(Math.sin(ang) * 0.32, 0, -Math.cos(ang) * 0.32);
+
+            const filament = new THREE.Mesh(stamenStemGeo, stamenStemMat);
+            filament.position.y = 0.14;
+            const anther = new THREE.Mesh(stamenTipGeo, coreMat);
+            anther.position.y = 0.29;
+            stamen.add(filament, anther);
+            flowerRoot.add(stamen);
+        }
+
+        // Arrange all 75 unique-language petals in a botanical golden-angle spiral
+        const petals = [];
+        const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+        for (let i = 0; i < LANGUAGES.length; i++) {
+            const t = i / (LANGUAGES.length - 1);
+            const angle = i * GOLDEN_ANGLE;
+            const radius = 0.16 + Math.pow(t, 0.78) * 0.92;
+            const yOffset = 0.22 - t * 0.36;
+
+            const petalW = 0.84 + t * 0.72;
+            const petalH = 1.12 + t * 0.88;
+            const closedTilt = 0.08 + t * 0.3;
+            const openTilt = 0.26 + Math.pow(t, 0.85) * 1.02;
+
+            const radialPivot = new THREE.Group();
+            radialPivot.rotation.y = angle;
+            flowerRoot.add(radialPivot);
+
+            const tiltPivot = new THREE.Group();
+            tiltPivot.position.set(0, yOffset, radius);
+            tiltPivot.rotation.x = closedTilt;
+            radialPivot.add(tiltPivot);
+
+            const petalTex = createSinglePetalTexture(LANGUAGES[i], i, LANGUAGES.length);
+            const petalMat = new THREE.MeshStandardMaterial({
+                map: petalTex,
+                alphaTest: 0.42,
+                roughness: 0.48,
+                metalness: 0.06,
+                emissive: new THREE.Color(0x000000),
+                emissiveIntensity: 0
+            });
+
+            const petalGeom = createPetalGeometry(petalW, petalH);
+            const petalMesh = new THREE.Mesh(petalGeom, petalMat);
+            petalMesh.userData = {
+                index: i,
+                langItem: LANGUAGES[i],
+                angle,
+                radius,
+                closedTilt,
+                openTilt,
+                tiltPivot,
+                highlightAmount: 0
+            };
+
+            tiltPivot.add(petalMesh);
+            petals.push(petalMesh);
+        }
+
+        // =========================================================================
+        // 7A. BOTANICAL STEM, CALYX, SEPALS & SCULPTED 3D LEAF GEOMETRY
+        // =========================================================================
+        const greenMat = new THREE.MeshStandardMaterial({
+            color: 0x1d5e3a,
+            emissive: 0x071a0f,
+            emissiveIntensity: 0.35,
+            roughness: 0.5,
+            metalness: 0.08,
+            side: THREE.DoubleSide
+        });
+
+        function createLeafGeometry(width, length, segX = 8, segY = 12) {
+            const geom = new THREE.PlaneGeometry(width, length, segX, segY);
+            const pos = geom.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const rawX = pos.getX(i);
+                const rawY = pos.getY(i);
+                // Clamp v to [0, 1] to prevent tiny negative floating-point values from causing Math.pow(v, 1.8) -> NaN
+                const v = THREE.MathUtils.clamp((rawY + length * 0.5) / length, 0, 1);
+                const u = THREE.MathUtils.clamp(rawX / (width * 0.5), -1, 1);
+
+                // Natural pointed rose-leaf silhouette
+                const taper = Math.sin(v * Math.PI) * Math.pow(Math.max(0, 1 - v * 0.28), 0.7);
+                const x = rawX * taper;
+                const y = v * length;
+                // Gentle V-fold along central midrib + outward botanical arch
+                const midribFold = Math.abs(u) * 0.09 * width * Math.sin(v * Math.PI);
+                const arch = Math.pow(v, 1.8) * 0.26 * length;
+                const z = midribFold + arch;
+
+                pos.setXYZ(i, x, y, z);
+            }
+            pos.needsUpdate = true;
+            geom.computeVertexNormals();
+            geom.computeBoundingSphere();
+            return geom;
+        }
+
+        // Gracefully curved emerald stem passing through the ribbon knot at (0.05, -1.18, 0.04)
+        const stemCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, -0.05, 0),
+            new THREE.Vector3(0.05, -1.18, 0.04),
+            new THREE.Vector3(0.02, -2.55, 0.02),
+            new THREE.Vector3(-0.08, -4.45, -0.06)
+        ]);
+        const stemMesh = new THREE.Mesh(
+            new THREE.TubeGeometry(stemCurve, 32, 0.088, 14, false),
+            greenMat
+        );
+        flowerRoot.add(stemMesh);
+
+        // Rounded green calyx bulb beneath the petals
+        const calyxMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 16), greenMat);
+        calyxMesh.scale.set(1, 0.85, 1);
+        calyxMesh.position.set(0, -0.22, 0);
+        flowerRoot.add(calyxMesh);
+
+        // 5 graceful green sepals cradling the bottom of the bloom
+        const sepalGeom = createLeafGeometry(0.46, 1.25, 6, 10);
+        for (let s = 0; s < 5; s++) {
+            const sepalPivot = new THREE.Group();
+            sepalPivot.position.set(0, -0.24, 0);
+            sepalPivot.rotation.y = (s / 5) * Math.PI * 2 + 0.35;
+            const sepal = new THREE.Mesh(sepalGeom, greenMat);
+            sepal.rotation.x = 1.48;
+            sepalPivot.add(sepal);
+            flowerRoot.add(sepalPivot);
+        }
+
+        // 4 sculptural 3D leaves along the stem (positioned clear of the hanging note card)
+        const stemLeafGeom = createLeafGeometry(0.88, 1.85);
+        const leafPlacements = [
+            { y: -1.55, rotY: 2.75, tilt: 1.08, scale: 0.92 },
+            { y: -2.25, rotY: -1.45, tilt: 1.12, scale: 1.0 },
+            { y: -2.95, rotY: 1.95, tilt: 1.15, scale: 0.95 },
+            { y: -3.55, rotY: -0.65, tilt: 1.18, scale: 0.85 }
+        ];
+        leafPlacements.forEach((lp) => {
+            const lpGroup = new THREE.Group();
+            lpGroup.position.set(0, lp.y, 0);
+            lpGroup.rotation.y = lp.rotY;
+
+            const leaf = new THREE.Mesh(stemLeafGeom, greenMat);
+            leaf.rotation.x = lp.tilt;
+            leaf.scale.setScalar(lp.scale);
+            lpGroup.add(leaf);
+            flowerRoot.add(lpGroup);
+        });
+
+        // =========================================================================
+        // 7B. SWAYING 3D FLORIST NOTE CARD ("Çiçeğime yılın ilk çiçeği")
+        // =========================================================================
+        function createNoteCardFrontTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 680;
+            const ctx = c.getContext('2d');
+
+            // Warm cream/ivory parchment gradient
+            const bg = ctx.createLinearGradient(0, 0, 1024, 680);
+            bg.addColorStop(0, '#fffdf7');
+            bg.addColorStop(0.5, '#fbf4e4');
+            bg.addColorStop(1, '#f4e8d1');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 1024, 680);
+
+            // Subtle parchment paper grain
+            ctx.fillStyle = 'rgba(180, 145, 95, 0.045)';
+            for (let i = 0; i < 650; i++) {
+                ctx.fillRect(Math.random() * 1024, Math.random() * 680, 3, 2);
+            }
+
+            // Gold-foil double inner border
+            ctx.strokeStyle = '#c89b4b';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(36, 36, 952, 608);
+            ctx.strokeStyle = 'rgba(200, 155, 75, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(52, 52, 920, 576);
+
+            // Delicate corner floral flourishes
+            ctx.strokeStyle = '#c89b4b';
+            ctx.lineWidth = 3;
+            const corners = [
+                [66, 66, 1, 1],
+                [958, 66, -1, 1],
+                [66, 614, 1, -1],
+                [958, 614, -1, -1]
+            ];
+            corners.forEach(([x, y, sx, sy]) => {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(sx, sy);
+                ctx.beginPath();
+                ctx.moveTo(0, 42);
+                ctx.quadraticCurveTo(0, 0, 42, 0);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(16, 16, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#c89b4b';
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Tiny crimson heart accent above the text
+            ctx.save();
+            ctx.translate(512, 165);
+            ctx.fillStyle = '#b91c45';
+            ctx.beginPath();
+            ctx.moveTo(0, 26);
+            ctx.bezierCurveTo(-30, 4, -32, -24, -14, -26);
+            ctx.bezierCurveTo(-4, -27, 0, -17, 0, -12);
+            ctx.bezierCurveTo(0, -17, 4, -27, 14, -26);
+            ctx.bezierCurveTo(32, -24, 30, 4, 0, 26);
+            ctx.fill();
+            ctx.restore();
+
+            // Crisp, romantic serif/calligraphic main text
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#4a0e24';
+            ctx.font = 'italic 600 84px "Playfair Display", Georgia, serif';
+            ctx.fillText('Çiçeğime', 512, 315);
+            ctx.font = '600 76px "Playfair Display", Georgia, serif';
+            ctx.fillText('yılın ilk çiçeği', 512, 425);
+
+            // Delicate gold divider flourish below
+            const divGrad = ctx.createLinearGradient(312, 0, 712, 0);
+            divGrad.addColorStop(0, 'rgba(200,155,75,0)');
+            divGrad.addColorStop(0.5, '#c89b4b');
+            divGrad.addColorStop(1, 'rgba(200,155,75,0)');
+            ctx.strokeStyle = divGrad;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(312, 520);
+            ctx.lineTo(712, 520);
+            ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 8;
+            return tex;
+        }
+
+        function createNoteCardBackTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 680;
+            const ctx = c.getContext('2d');
+
+            const bg = ctx.createLinearGradient(0, 0, 1024, 680);
+            bg.addColorStop(0, '#fbf4e4');
+            bg.addColorStop(1, '#f0e2c8');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 1024, 680);
+
+            // Matching gold border
+            ctx.strokeStyle = '#c89b4b';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(36, 36, 952, 608);
+            ctx.strokeStyle = 'rgba(200, 155, 75, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(52, 52, 920, 576);
+
+            // Delicate floral emblem ring
+            ctx.strokeStyle = 'rgba(200, 155, 75, 0.65)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(512, 340, 130, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Red wax seal with heart in center
+            ctx.save();
+            ctx.translate(512, 340);
+            ctx.fillStyle = '#9e1334';
+            ctx.shadowColor = 'rgba(60, 5, 18, 0.45)';
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 6;
+            ctx.beginPath();
+            for (let a = 0; a < Math.PI * 2; a += 0.2) {
+                const r = 74 + Math.sin(a * 7) * 4;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (a === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.strokeStyle = 'rgba(255, 190, 200, 0.35)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 56, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Embossed heart inside wax seal
+            ctx.fillStyle = '#f8c8d4';
+            ctx.beginPath();
+            ctx.moveTo(0, 24);
+            ctx.bezierCurveTo(-28, 4, -30, -22, -13, -24);
+            ctx.bezierCurveTo(-3, -25, 0, -16, 0, -11);
+            ctx.bezierCurveTo(0, -16, 3, -25, 13, -24);
+            ctx.bezierCurveTo(30, -22, 28, 4, 0, 24);
+            ctx.fill();
+            ctx.restore();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 8;
+            return tex;
+        }
+
+        // Ribbon & bow wrapped around stem at y = -1.18
+        const ribbonGroup = new THREE.Group();
+        ribbonGroup.position.set(0.05, -1.18, 0.04);
+        flowerRoot.add(ribbonGroup);
+
+        const champagneGoldMat = new THREE.MeshStandardMaterial({
+            color: 0xe6c78c,
+            emissive: 0x5c4218,
+            emissiveIntensity: 0.25,
+            roughness: 0.32,
+            metalness: 0.55
+        });
+
+        // Satin wrap around stem
+        const ribbonWrap = new THREE.Mesh(
+            new THREE.TorusGeometry(0.115, 0.036, 12, 28),
+            champagneGoldMat
+        );
+        ribbonWrap.rotation.x = Math.PI / 2;
+        ribbonGroup.add(ribbonWrap);
+
+        // Bow knot + two graceful loops facing front-right
+        const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), champagneGoldMat);
+        bowKnot.position.set(0.07, 0, 0.11);
+        ribbonGroup.add(bowKnot);
+
+        const bowLoopGeo = new THREE.TorusGeometry(0.12, 0.028, 10, 24);
+        const leftLoop = new THREE.Mesh(bowLoopGeo, champagneGoldMat);
+        leftLoop.position.set(-0.04, 0.03, 0.12);
+        leftLoop.rotation.set(0.2, 0.4, 0.35);
+        leftLoop.scale.set(1.2, 0.65, 1);
+        ribbonGroup.add(leftLoop);
+
+        const rightLoop = new THREE.Mesh(bowLoopGeo, champagneGoldMat);
+        rightLoop.position.set(0.18, 0.03, 0.11);
+        rightLoop.rotation.set(0.2, -0.4, -0.35);
+        rightLoop.scale.set(1.2, 0.65, 1);
+        ribbonGroup.add(rightLoop);
+
+        // Pendulum pivot hanging right from the ribbon knot
+        const noteCardPivot = new THREE.Group();
+        noteCardPivot.position.set(0.08, -0.02, 0.14);
+        ribbonGroup.add(noteCardPivot);
+
+        // Thin golden string connecting ribbon knot to brass eyelet
+        const stringLength = 0.52;
+        const goldenString = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.008, 0.008, stringLength, 8),
+            champagneGoldMat
+        );
+        goldenString.position.set(0, -stringLength * 0.5, 0);
+        noteCardPivot.add(goldenString);
+
+        // Small brass eyelet at top of card
+        const eyelet = new THREE.Mesh(
+            new THREE.TorusGeometry(0.042, 0.014, 10, 20),
+            champagneGoldMat
+        );
+        eyelet.position.set(0, -stringLength - 0.03, 0);
+        noteCardPivot.add(eyelet);
+
+        // Thick cream/ivory parchment card with rounded corners
+        const cardW = 1.68;
+        const cardH = 1.12;
+        const cardD = 0.032;
+        const cardY = -stringLength - 0.04 - cardH * 0.5;
+
+        const cardEdgeMat = new THREE.MeshStandardMaterial({
+            color: 0xe8d5b2,
+            roughness: 0.45,
+            metalness: 0.15
+        });
+        const cardFrontMat = new THREE.MeshStandardMaterial({
+            map: createNoteCardFrontTexture(),
+            roughness: 0.42,
+            metalness: 0.06
+        });
+        const cardBackMat = new THREE.MeshStandardMaterial({
+            map: createNoteCardBackTexture(),
+            roughness: 0.42,
+            metalness: 0.06
+        });
+
+        const cardMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(cardW, cardH, cardD),
+            [cardEdgeMat, cardEdgeMat, cardEdgeMat, cardEdgeMat, cardFrontMat, cardBackMat]
+        );
+        cardMesh.position.set(0, cardY, 0);
+        cardMesh.userData = { isNoteCard: true };
+        noteCardPivot.add(cardMesh);
+
+        // =========================================================================
+        // 8. AMBIENT STARDUST, RISING HEARTS & INTERACTIVE SPARKLE BURST
+        // =========================================================================
+        function createSoftGlowTexture() {
+            const c = document.createElement('canvas');
+            c.width = 64;
+            c.height = 64;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+            g.addColorStop(0, 'rgba(255, 245, 210, 1)');
+            g.addColorStop(0.4, 'rgba(255, 170, 200, 0.45)');
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 64, 64);
+            return new THREE.CanvasTexture(c);
+        }
+
+        function createHeartTexture() {
+            const c = document.createElement('canvas');
+            c.width = 64;
+            c.height = 64;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ff9ebb';
+            ctx.shadowColor = '#ffd166';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(32, 52);
+            ctx.bezierCurveTo(10, 36, 8, 16, 22, 12);
+            ctx.bezierCurveTo(28, 10, 32, 16, 32, 19);
+            ctx.bezierCurveTo(32, 16, 36, 10, 42, 12);
+            ctx.bezierCurveTo(56, 16, 54, 36, 32, 52);
+            ctx.fill();
+            return new THREE.CanvasTexture(c);
+        }
+
+        const glowTex = createSoftGlowTexture();
+        const heartTex = createHeartTexture();
+
+        // Floating golden stardust / fireflies
+        const dustCount = 220;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = new Float32Array(dustCount * 3);
+        const dustSpeeds = new Float32Array(dustCount);
+
+        for (let i = 0; i < dustCount; i++) {
+            const r = 2.4 + Math.random() * 8.5;
+            const a = Math.random() * Math.PI * 2;
+            dustPos[i * 3] = Math.cos(a) * r;
+            dustPos[i * 3 + 1] = (Math.random() - 0.45) * 9.5;
+            dustPos[i * 3 + 2] = Math.sin(a) * r;
+            dustSpeeds[i] = 0.15 + Math.random() * 0.35;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+
+        const stardust = new THREE.Points(
+            dustGeo,
+            new THREE.PointsMaterial({
+                map: glowTex,
+                size: 0.24,
+                transparent: true,
+                opacity: 0.85,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            })
+        );
+        scene.add(stardust);
+
+        // Subtle rising translucent hearts
+        const risingHearts = [];
+        for (let i = 0; i < 18; i++) {
+            const sprite = new THREE.Sprite(
+                new THREE.SpriteMaterial({
+                    map: heartTex,
+                    transparent: true,
+                    opacity: 0.32,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                })
+            );
+            const r = 2.2 + Math.random() * 5.0;
+            const a = Math.random() * Math.PI * 2;
+            sprite.position.set(Math.cos(a) * r, -4 + Math.random() * 8.5, Math.sin(a) * r);
+            const s = 0.14 + Math.random() * 0.14;
+            sprite.scale.set(s, s, 1);
+            sprite.userData = { speed: 0.004 + Math.random() * 0.006, phase: Math.random() * Math.PI * 2 };
+            scene.add(sprite);
+            risingHearts.push(sprite);
+        }
+
+        // Interactive sparkle burst particles
+        const burstParticles = [];
+        function spawnSparkleBurst(origin = new THREE.Vector3(0, 1.2, 0), count = 32) {
+            for (let i = 0; i < count; i++) {
+                const mat = new THREE.SpriteMaterial({
+                    map: i % 2 === 0 ? heartTex : glowTex,
+                    color: i % 2 === 0 ? 0xff9ebb : 0xffdf8e,
+                    transparent: true,
+                    opacity: 0.95,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                const sprite = new THREE.Sprite(mat);
+                sprite.position.copy(origin);
+                const s = 0.16 + Math.random() * 0.24;
+                sprite.scale.set(s, s, 1);
+
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.025 + Math.random() * 0.06;
+                sprite.userData = {
+                    vx: Math.cos(angle) * speed,
+                    vy: 0.025 + Math.random() * 0.06,
+                    vz: Math.sin(angle) * speed,
+                    life: 1.0,
+                    decay: 0.009 + Math.random() * 0.009
+                };
+                scene.add(sprite);
+                burstParticles.push(sprite);
+            }
+        }
+
+        // =========================================================================
+        // 9. INTERACTIVITY: PETAL SELECTION, CAMERA FOCUS & CONTROLS
+        // =========================================================================
+        const elLangName = document.getElementById('lang-name');
+        const elPetalNumber = document.getElementById('petal-number');
+        const elLangPhrase = document.getElementById('lang-phrase');
+        const elLangPron = document.getElementById('lang-pron');
+        const elSpotlightCard = document.getElementById('spotlight-card');
+        const elNoteModal = document.getElementById('note-modal');
+        const btnCloseNote = document.getElementById('btn-close-note');
+
+        // Apply custom personal note text from GIFT_CONFIG
+        document.getElementById('modal-card-title').textContent = GIFT_CONFIG.modalTitle;
+        document.getElementById('modal-card-subtitle').textContent = GIFT_CONFIG.modalMessage;
+
+        // =========================================================================
+        // 9A. CUSTOM USER AUDIO PLAYER (ONLY PLAYS YOUR OWN MP3 FILE)
+        // =========================================================================
+        let musicPlaying = false;
+        let customAudio = null;
+        let audioLoadFailed = false;
+        const hasCustomAudio = GIFT_CONFIG.customAudioFile.trim() !== '';
+
+        const elMusicControls = document.getElementById('music-controls');
+        const btnMusic = document.getElementById('btn-music');
+        const elMusicStatusLabel = document.getElementById('music-status-label');
+        const iconMusicOn = document.getElementById('icon-music-on');
+        const iconMusicOff = document.getElementById('icon-music-off');
+
+        function initCustomAudio() {
+            if (!hasCustomAudio || customAudio) return;
+            audioLoadFailed = false;
+            customAudio = new Audio(encodeURI(GIFT_CONFIG.customAudioFile.trim()));
+            customAudio.loop = true;
+            customAudio.volume = 0.72;
+            customAudio.preload = 'auto';
+            customAudio.addEventListener('error', () => {
+                audioLoadFailed = true;
+                musicPlaying = false;
+                updateMusicButtonUI();
+                elMusicStatusLabel.textContent = 'Ses bulunamadı';
+                console.warn('MP3 dosyası yüklenemedi:', GIFT_CONFIG.customAudioFile);
+            });
+            customAudio.addEventListener('playing', () => {
+                audioLoadFailed = false;
+                musicPlaying = true;
+                updateMusicButtonUI();
+            });
+            customAudio.addEventListener('pause', () => {
+                musicPlaying = false;
+                updateMusicButtonUI();
+            });
+        }
+
+        if (hasCustomAudio) {
+            initCustomAudio();
+        }
+
+        function updateMusicButtonUI() {
+            btnMusic.classList.toggle('active', musicPlaying);
+            if (musicPlaying) {
+                iconMusicOn.classList.remove('hidden');
+                iconMusicOn.classList.add('inline-flex');
+                iconMusicOff.classList.add('hidden');
+                elMusicStatusLabel.textContent = 'Müzik Açık';
+            } else {
+                iconMusicOn.classList.add('hidden');
+                iconMusicOn.classList.remove('inline-flex');
+                iconMusicOff.classList.remove('hidden');
+                elMusicStatusLabel.textContent = audioLoadFailed ? 'Ses bulunamadı' : 'Sessiz';
+            }
+        }
+
+        async function startCustomMusic(resetTrack = false) {
+            if (!hasCustomAudio) return;
+            try {
+                if (!customAudio || audioLoadFailed) {
+                    customAudio = null;
+                    initCustomAudio();
+                }
+                if (resetTrack && customAudio.readyState > 0 && customAudio.currentTime > 0) {
+                    customAudio.currentTime = 0;
+                }
+                await customAudio.play();
+                musicPlaying = true;
+                updateMusicButtonUI();
+            } catch (err) {
+                console.warn('Müzik başlatılamadı:', err);
+                musicPlaying = false;
+                updateMusicButtonUI();
+            }
+        }
+
+        function pauseCustomMusic() {
+            musicPlaying = false;
+            if (customAudio && !customAudio.paused) {
+                customAudio.pause();
+            }
+            updateMusicButtonUI();
+        }
+
+        function toggleMusic() {
+            if (!hasCustomAudio) return;
+            if (musicPlaying) {
+                pauseCustomMusic();
+            } else {
+                startCustomMusic(false);
+            }
+        }
+
+        btnMusic.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMusic();
+        });
+
+        let selectedPetalIndex = 0;
+        let targetCamPos = null;
+        let targetLookAt = null;
+
+        // Pendulum spring-impulse state for the swaying 3D note card
+        let cardSwingAngle = 0;
+        let cardSwingVel = 0;
+
+        function triggerCardSwing(impulse = 0.09) {
+            cardSwingVel += impulse;
+        }
+
+        function focusOnNoteCard(openModal = false) {
+            const cardWorldPos = new THREE.Vector3();
+            cardMesh.getWorldPosition(cardWorldPos);
+            targetLookAt = cardWorldPos.clone();
+            targetCamPos = cardWorldPos.clone().add(new THREE.Vector3(0.15, 0.12, 3.1));
+            triggerCardSwing(0.085);
+            spawnSparkleBurst(cardWorldPos, 18);
+
+            if (openModal) {
+                elNoteModal.classList.remove('hidden');
+                elNoteModal.classList.add('flex');
+            }
+        }
+
+        btnCloseNote.addEventListener('click', () => {
+            elNoteModal.classList.add('hidden');
+            elNoteModal.classList.remove('flex');
+        });
+        elNoteModal.addEventListener('click', (e) => {
+            if (e.target === elNoteModal) {
+                elNoteModal.classList.add('hidden');
+                elNoteModal.classList.remove('flex');
+            }
+        });
+
+        function selectPetal(index, focusCamera = false) {
+            selectedPetalIndex = index;
+            const petal = petals[index];
+            const item = petal.userData.langItem;
+
+            elLangName.textContent = item.lang;
+            elPetalNumber.textContent = `Yaprak ${index + 1} / ${LANGUAGES.length}`;
+            elLangPhrase.textContent = item.text;
+
+            if (item.pron) {
+                elLangPron.textContent = `Okunuşu: ${item.pron}`;
+                elLangPron.classList.remove('hidden');
+            } else {
+                elLangPron.classList.add('hidden');
+            }
+
+            elSpotlightCard.classList.remove('card-pop');
+            void elSpotlightCard.offsetWidth;
+            elSpotlightCard.classList.add('card-pop');
+
+            const worldPos = new THREE.Vector3();
+            petal.getWorldPosition(worldPos);
+            spawnSparkleBurst(worldPos, 14);
+
+            if (focusCamera) {
+                // Smoothly orbit camera to face this petal clearly
+                const angle = petal.userData.angle;
+                const dist = 5.4;
+                targetLookAt = new THREE.Vector3(0, 0.75, 0);
+                targetCamPos = new THREE.Vector3(
+                    Math.sin(angle) * dist,
+                    3.1,
+                    Math.cos(angle) * dist
+                );
+            }
+        }
+
+        // Cancel smooth camera focus if user manually grabs the flower
+        controls.addEventListener('start', () => {
+            targetCamPos = null;
+            targetLookAt = null;
+        });
+
+        // Raycasting for tapping/clicking the 3D note card or any individual petal
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downPos = { x: 0, y: 0 };
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            downPos.x = e.clientX;
+            downPos.y = e.clientY;
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+
+            // Check 3D note card first
+            const cardHits = raycaster.intersectObject(cardMesh, false);
+            if (cardHits.length > 0) {
+                focusOnNoteCard(true);
+                return;
+            }
+
+            // Otherwise check all 75 petals
+            const hits = raycaster.intersectObjects(petals, false);
+            if (hits.length > 0) {
+                selectPetal(hits[0].object.userData.index, false);
+            }
+        });
+
+        // Bloom Open/Close State (stays as a closed mystery bud until she breaks the wax seal!)
+        let bloomProgress = 0.0;
+        let bloomTarget = 0.0;
+
+        // =========================================================================
+        // 9B. PRIVATE WAX-SEAL GIFT OPENING LOGIC
+        // =========================================================================
+        const elGiftIntro = document.getElementById('gift-intro');
+        const elMainHeader = document.getElementById('main-header');
+        const elBottomHud = document.getElementById('bottom-hud');
+        const btnOpenGift = document.getElementById('btn-open-gift');
+        const elPasscodeBox = document.getElementById('passcode-box');
+        const elPasscodeInput = document.getElementById('passcode-input');
+        const elPasscodeHint = document.getElementById('passcode-hint');
+        const elPasscodeError = document.getElementById('passcode-error');
+
+        if (GIFT_CONFIG.secretCode.trim() !== '') {
+            elPasscodeBox.classList.remove('hidden');
+            elPasscodeHint.textContent = GIFT_CONFIG.secretHint;
+        }
+
+        function openPrivateGift() {
+            const requiredCode = GIFT_CONFIG.secretCode.trim().toLocaleLowerCase('tr-TR');
+            if (requiredCode !== '') {
+                const entered = elPasscodeInput.value.trim().toLocaleLowerCase('tr-TR');
+                if (entered !== requiredCode) {
+                    elPasscodeError.classList.remove('hidden');
+                    elPasscodeBox.classList.remove('shake-error');
+                    void elPasscodeBox.offsetWidth;
+                    elPasscodeBox.classList.add('shake-error');
+                    return;
+                }
+            }
+
+            // Smoothly unveil the 3D rose & interface
+            elGiftIntro.classList.add('opened');
+            elMainHeader.classList.remove('opacity-0');
+            elBottomHud.classList.remove('opacity-0');
+
+            // Bloom the flower dramatically before her eyes & swing the note card
+            bloomTarget = 1.0;
+            btnBloom.classList.add('active');
+            triggerCardSwing(0.095);
+            spawnSparkleBurst(new THREE.Vector3(0, 1.1, 0), 42);
+
+            // Start your custom MP3 file if configured in GIFT_CONFIG
+            if (hasCustomAudio) {
+                elMusicControls.classList.remove('opacity-0', 'pointer-events-none');
+                startCustomMusic(true);
+            }
+        }
+
+        btnOpenGift.addEventListener('click', openPrivateGift);
+        elPasscodeInput.addEventListener('keydown', (e) => {
+            elPasscodeError.classList.add('hidden');
+            if (e.key === 'Enter') openPrivateGift();
+        });
+
+        const btnRandom = document.getElementById('btn-random');
+        const btnBloom = document.getElementById('btn-bloom');
+        const btnNote = document.getElementById('btn-note');
+        const btnAutoRotate = document.getElementById('btn-autorotate');
+        const btnReset = document.getElementById('btn-reset');
+
+        btnRandom.addEventListener('click', () => {
+            const randIdx = Math.floor(Math.random() * LANGUAGES.length);
+            if (bloomTarget < 0.5) {
+                bloomTarget = 1.0;
+                btnBloom.classList.add('active');
+            }
+            selectPetal(randIdx, true);
+        });
+
+        btnBloom.addEventListener('click', () => {
+            bloomTarget = bloomTarget > 0.5 ? 0.0 : 1.0;
+            btnBloom.classList.toggle('active', bloomTarget > 0.5);
+        });
+
+        btnNote.addEventListener('click', () => {
+            focusOnNoteCard(false);
+        });
+
+        btnAutoRotate.addEventListener('click', () => {
+            controls.autoRotate = !controls.autoRotate;
+            btnAutoRotate.classList.toggle('active', controls.autoRotate);
+        });
+
+        btnReset.addEventListener('click', () => {
+            targetCamPos = HERO_CAM_POS.clone();
+            targetLookAt = HERO_TARGET.clone();
+            triggerCardSwing(0.05);
+        });
+
+        // =========================================================================
+        // 10. ANIMATION LOOP & RESPONSIVE RESIZE
+        // =========================================================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            // Smooth bloom opening/closing interpolation
+            bloomProgress += (bloomTarget - bloomProgress) * 0.032;
+
+            // Gentle organic breeze/swaying of the flower
+            flowerRoot.rotation.z = Math.sin(t * 0.75) * 0.035;
+            flowerRoot.rotation.x = Math.cos(t * 0.55) * 0.025;
+            flowerRoot.position.y = 0.65 + Math.sin(t * 1.1) * 0.06;
+
+            // Realistic pendulum breeze + interactive swing impulse on the 3D note card
+            const springForce = -0.028 * cardSwingAngle;
+            cardSwingVel = (cardSwingVel + springForce) * 0.945;
+            cardSwingAngle += cardSwingVel;
+
+            const breezeZ = Math.sin(t * 1.35) * 0.095 + Math.sin(t * 2.45 + 0.8) * 0.032;
+            const breezeY = Math.sin(t * 0.9 + 0.4) * 0.14;
+            const breezeX = Math.cos(t * 1.15) * 0.045;
+
+            noteCardPivot.rotation.z = breezeZ + cardSwingAngle;
+            noteCardPivot.rotation.y = breezeY + cardSwingAngle * 0.6;
+            noteCardPivot.rotation.x = breezeX;
+
+            // Update each petal's bloom tilt, highlight glow & slight outward lift
+            for (let i = 0; i < petals.length; i++) {
+                const p = petals[i];
+                const d = p.userData;
+                const isSelected = i === selectedPetalIndex;
+                const targetHighlight = isSelected ? 1.0 : 0.0;
+                d.highlightAmount += (targetHighlight - d.highlightAmount) * 0.1;
+
+                // Staggered organic petal opening
+                const petalDelay = (i / petals.length) * 0.25;
+                const localBloom = THREE.MathUtils.clamp((bloomProgress - petalDelay * 0.35) / (1 - petalDelay * 0.35), 0, 1);
+                const easedBloom = 1 - Math.pow(1 - localBloom, 3);
+
+                const baseTilt = THREE.MathUtils.lerp(d.closedTilt, d.openTilt, easedBloom);
+                const breeze = Math.sin(t * 1.6 + i * 0.35) * 0.014;
+                d.tiltPivot.rotation.x = baseTilt + breeze + d.highlightAmount * 0.12;
+                d.tiltPivot.position.z = d.radius + d.highlightAmount * 0.14;
+
+                // Warm luminous highlight on selected petal
+                p.material.emissive.setHex(0xff5a8a);
+                p.material.emissiveIntensity = d.highlightAmount * 0.48;
+                const scaleBoost = 1 + d.highlightAmount * 0.07;
+                p.scale.setScalar(scaleBoost);
+            }
+
+            // Gentle breathing glow on the flower's golden heart
+            coreLight.intensity = 2.0 + Math.sin(t * 2.2) * 0.35;
+
+            // Smooth camera focus when "Rastgele", "Notu Göster" or "Sıfırla" is clicked
+            if (targetCamPos) {
+                camera.position.lerp(targetCamPos, 0.065);
+                if (targetLookAt) {
+                    controls.target.lerp(targetLookAt, 0.065);
+                }
+                if (camera.position.distanceTo(targetCamPos) < 0.06) {
+                    targetCamPos = null;
+                    targetLookAt = null;
+                }
+            }
+
+            // Ambient stardust drift
+            stardust.rotation.y = t * 0.035;
+            const posAttr = dustGeo.attributes.position;
+            for (let i = 0; i < dustCount; i++) {
+                let y = posAttr.getY(i) + dustSpeeds[i] * 0.007;
+                if (y > 5.0) y = -4.5;
+                posAttr.setY(i, y);
+            }
+            posAttr.needsUpdate = true;
+
+            // Subtle rising hearts
+            for (let i = 0; i < risingHearts.length; i++) {
+                const h = risingHearts[i];
+                h.position.y += h.userData.speed;
+                h.position.x += Math.sin(t + h.userData.phase) * 0.002;
+                if (h.position.y > 4.8) h.position.y = -4.2;
+            }
+
+            // Update sparkle burst particles
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const bp = burstParticles[i];
+                bp.position.x += bp.userData.vx;
+                bp.position.y += bp.userData.vy;
+                bp.position.z += bp.userData.vz;
+                bp.userData.life -= bp.userData.decay;
+                bp.material.opacity = Math.max(0, bp.userData.life);
+
+                if (bp.userData.life <= 0) {
+                    scene.remove(bp);
+                    bp.material.dispose();
+                    burstParticles.splice(i, 1);
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>
